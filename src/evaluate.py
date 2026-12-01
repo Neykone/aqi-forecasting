@@ -1,4 +1,7 @@
+
 """Calcul des métriques et comparaison avec le baseline de persistance."""
+
+from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score
 
 
 def compute_metrics(y_true, y_pred):
@@ -11,7 +14,15 @@ def compute_metrics(y_true, y_pred):
     Returns:
         dict: dictionnaire contenant les clés mae, rmse et r2.
     """
-    raise NotImplementedError
+    mae = mean_absolute_error(y_true, y_pred)
+    rmse = root_mean_squared_error(y_true, y_pred)
+    r2 = r2_score(y_true, y_pred)
+
+    return {
+        "mae": mae,
+        "rmse": rmse,
+        "r2": r2
+    }
 
 
 def print_metrics(name, metrics):
@@ -21,7 +32,7 @@ def print_metrics(name, metrics):
         name (str): nom du modèle ou du baseline.
         metrics (dict): dictionnaire renvoyé par compute_metrics.
     """
-    raise NotImplementedError
+    print(f"{name} | MAE: {metrics['mae']:.2f} | RMSE: {metrics['rmse']:.2f} | R2: {metrics['r2']:.2f}")
 
 
 def compare_with_baseline(model_metrics, baseline_metrics):
@@ -35,4 +46,12 @@ def compare_with_baseline(model_metrics, baseline_metrics):
         float: amélioration relative de la MAE en pourcentage, positive lorsque
             le modèle fait mieux que le baseline.
     """
-    raise NotImplementedError
+    model_mae = model_metrics["mae"]
+    baseline_mae = baseline_metrics["mae"]
+
+    if baseline_mae == 0:
+        return float("nan")
+
+    improvement = ((baseline_mae - model_mae) / baseline_mae) * 100
+
+    return improvement
