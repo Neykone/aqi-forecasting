@@ -1,5 +1,12 @@
 """Fonctions utilitaires : configuration, reproductibilité, sauvegarde du modèle."""
 
+import random
+from pathlib import Path
+
+import joblib
+import numpy as np
+import yaml
+
 
 def load_config(config_path="configs/config.yaml"):
     """Charge le fichier de configuration YAML.
@@ -10,7 +17,8 @@ def load_config(config_path="configs/config.yaml"):
     Returns:
         dict: contenu complet de la configuration.
     """
-    raise NotImplementedError
+    with open(config_path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
 
 
 def set_seed(seed=42):
@@ -19,7 +27,8 @@ def set_seed(seed=42):
     Args:
         seed (int): valeur de la graine.
     """
-    raise NotImplementedError
+    random.seed(seed)
+    np.random.seed(seed)
 
 
 def save_model(model, path):
@@ -29,7 +38,9 @@ def save_model(model, path):
         model: estimateur scikit-learn entraîné.
         path (str): chemin du fichier de sortie, extension .pkl.
     """
-    raise NotImplementedError
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, path)
 
 
 def load_model(path):
@@ -41,4 +52,9 @@ def load_model(path):
     Returns:
         L'estimateur chargé.
     """
-    raise NotImplementedError
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Modèle introuvable : {path}. Lancez d'abord python main.py."
+        )
+    return joblib.load(path)

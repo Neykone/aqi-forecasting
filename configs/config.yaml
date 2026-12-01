@@ -32,8 +32,10 @@ split:
   val_size: 0.1
 
 model:
-  # Modele utilise : linear, ridge, lasso, decision_tree, random_forest ou knn
+  # Modele utilise par get_model_and_grid : linear, ridge, lasso, decision_tree, random_forest ou knn
   type: "random_forest"
+  # Modeles compares sur le jeu de validation par main.py ; le meilleur est garde
+  candidates: ["linear", "ridge", "lasso", "decision_tree", "random_forest", "knn"]
   random_state: 42
   # Nombre de decoupages pour la validation croisee temporelle
   cv_splits: 5
