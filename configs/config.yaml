@@ -55,6 +55,46 @@ model:
     knn:
       n_neighbors: [3, 5, 10]
 
+temporal_models:
+  # Modeles de series temporelles compares sur la validation avec les autres.
+  # method sarimax : order = (p, d, q), seasonal_order = (P, D, Q, s), s = 7 pour une semaine.
+  # method exp_smoothing : trend, damped_trend, seasonal (null ou nombre de jours du cycle).
+  ar:
+    method: "sarimax"
+    order: [3, 0, 0]
+    seasonal_order: [0, 0, 0, 0]
+    exog: []
+  arima:
+    method: "sarimax"
+    order: [2, 1, 2]
+    seasonal_order: [0, 0, 0, 0]
+    exog: []
+  sarima:
+    method: "sarimax"
+    order: [2, 1, 2]
+    seasonal_order: [1, 0, 1, 7]
+    exog: []
+  sarimax:
+    method: "sarimax"
+    order: [1, 1, 1]
+    seasonal_order: [0, 0, 0, 0]
+    exog: ["PM2.5", "PM10", "NO2", "CO", "SO2", "O3"]
+  lissage_simple:
+    method: "exp_smoothing"
+    trend: false
+    damped_trend: false
+    seasonal: null
+  holt_amorti:
+    method: "exp_smoothing"
+    trend: true
+    damped_trend: true
+    seasonal: null
+  holt_winters:
+    method: "exp_smoothing"
+    trend: true
+    damped_trend: true
+    seasonal: 7      
+
 training:
   model_output_path: "models/best_model.pkl"
 
