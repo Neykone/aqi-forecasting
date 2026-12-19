@@ -10,10 +10,13 @@ entraînement, évaluation puis enregistrement du modèle.
 import argparse
 import copy
 
+import pandas as pd
+
 from src.data import get_city_series
 from src.evaluate import compare_with_baseline, compute_metrics, print_metrics
 from src.model import persistence_baseline
 from src.preprocessing import build_feature_matrix, chronological_split
+from src.temporal import fit_temporal_model
 from src.train import train_model
 from src.utils import load_config, save_model, set_seed
 
@@ -34,8 +37,9 @@ def main():
     """Enchaîne les étapes du pipeline d'entraînement.
 
     Charge la configuration, construit le jeu de données de la ville étudiée et
-    le découpe par ordre de date. Chaque modèle candidat est entraîné sur le
-    jeu d'entraînement puis comparé sur le jeu de validation. Le meilleur est
+    le découpe par ordre de date. Chaque modèle candidat, y compris les modèles
+    de séries temporelles, est entraîné sur le jeu d'entraînement puis comparé sur le jeu de
+    validation. Le meilleur est
     évalué une seule fois sur le jeu de test, face au baseline de persistance,
     puis enregistré à l'emplacement indiqué par la configuration.
     """
@@ -66,6 +70,15 @@ def main():
         candidate_cfg["model"]["type"] = model_type
         model, params = train_model(X_train, y_train, candidate_cfg)
         val_metrics = compute_metrics(y_val, model.predict(X_val))
+        results[model_type] = (model, params, val_metrics)
+        print_metrics(model_type, val_metrics)
+
+    # Modèles de séries temporelles, entraînés sur la même période
+    train_end = X_train.index[-1] + pd.Timedelta(days=1)
+    for model_type, model_cfg in config["temporal_models"].items():
+        model = fit_temporal_model(df, config, model_cfg, train_end)
+        val_metrics = compute_metrics(y_val, model.predict(X_val))
+        params = {k: v for k, v in model_cfg.items() if k != "method"}
         results[model_type] = (model, params, val_metrics)
         print_metrics(model_type, val_metrics)
 

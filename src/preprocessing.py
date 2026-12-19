@@ -112,7 +112,8 @@ def build_feature_matrix(df, config):
     Returns:
         tuple: (X, y, feature_names) où X est un DataFrame des variables
             explicatives, y une Series contenant l'AQI du jour suivant et
-            feature_names la liste des colonnes de X.
+            feature_names la liste des colonnes de X. X et y sont indexés par
+            la date du jour courant.
     """
     pcfg = config["preprocessing"]
     target_col = config["data"]["target_column"]
@@ -131,7 +132,9 @@ def build_feature_matrix(df, config):
 
     # Le filtre ne porte que sur les colonnes utilisées : les polluants non
     # retenus, souvent très incomplets, ne font pas supprimer de lignes.
-    df = df.dropna(subset=feature_names + ["target"]).reset_index(drop=True)
+    # L'index devient la date du jour : les modèles temporels en ont besoin
+    # pour savoir quel lendemain prédire.
+    df = df.dropna(subset=feature_names + ["target"]).set_index(config["data"]["date_column"])
 
     X = df[feature_names]
     y = df["target"]
